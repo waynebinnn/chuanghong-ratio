@@ -45,7 +45,7 @@ h1{font-size:22px;font-weight:600}
 .corner .val{font-size:11.5px;font-weight:500;color:#2a3038;letter-spacing:-.1px}
 .bar{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:12px}
 .bar-group{display:flex;align-items:center;gap:6px}
-.bar-label{font-size:12px;color:var(--muted);margin-right:2px}
+.bar-label{font-size:12px;color:var(--muted);margin-right:2px;white-space:nowrap;flex-shrink:0}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{padding:5px 12px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;color:var(--muted)}
 .tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -84,7 +84,12 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin-top:20px;line-
   .card .note{font-size:10px}
   .panel{padding:13px 12px;border-radius:10px;margin-bottom:12px}
   .ph{gap:8px;flex-wrap:wrap}
-  .chartbox{height:260px}
+  .chartbox{height:300px}
+  .bar{gap:8px}
+  .bar-group{flex-wrap:wrap;gap:5px}
+  .bar-label{font-size:11px}
+  .tab{padding:5px 9px;font-size:11.5px}
+  .tabs{gap:5px}
   .mini{padding:4px 9px;font-size:11px}
   .corner{top:4px;right:6px;gap:10px;padding:5px 8px;white-space:normal;flex-wrap:wrap;max-width:calc(100% - 12px);border-radius:6px}
   .corner .lbl{font-size:9px}
@@ -95,6 +100,8 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin-top:20px;line-
   .zone div{min-width:100%}
   footer{font-size:10px;padding:0 4px}
 }
+/* 公开版（静态托管）：只展示创红比值走势，其余三张不出现 */
+body.pub #panelKc,body.pub #panelIndex,body.pub #panelKcIndex{display:none}
 </style>
 </head>
 <body>
@@ -146,7 +153,7 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin-top:20px;line-
 <div class="chartbox"><canvas id="ratioChart"></canvas><div class="corner" id="corner1"></div></div>
 </div>
 
-<div class="panel">
+<div class="panel" id="panelKc">
 <div class="ph">
 <div><h2>科红比值走势</h2><div class="desc">科创50收盘 ÷ 中证红利收盘</div></div>
 <button class="mini" onclick="exportChart('kcChart','科红比值')">导出图片</button>
@@ -177,7 +184,7 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin-top:20px;line-
 <div class="chartbox"><canvas id="kcChart"></canvas><div class="corner" id="corner3"></div></div>
 </div>
 
-<div class="panel">
+<div class="panel" id="panelIndex">
 <div class="ph">
 <div><h2>创业板指 与 中证红利 相对强弱</h2><div class="desc">两指数归一化到区间起点 = 100 · 裂口越大跷跷板越明显 · 鼠标悬停看真实点位 · 点击图例可显示/隐藏</div></div>
 <button class="mini" onclick="exportChart('indexChart','创业板指相对强弱')">导出图片</button>
@@ -208,7 +215,7 @@ footer{font-size:11px;color:var(--muted);text-align:center;margin-top:20px;line-
 <div class="chartbox"><canvas id="indexChart"></canvas></div>
 </div>
 
-<div class="panel">
+<div class="panel" id="panelKcIndex">
 <div class="ph">
 <div><h2>科创50 与 中证红利 相对强弱</h2><div class="desc">两指数归一化到区间起点 = 100 · 裂口越大跷跷板越明显 · 鼠标悬停看真实点位 · 点击图例可显示/隐藏</div></div>
 <button class="mini" onclick="exportChart('kcIndexChart','科创50相对强弱')">导出图片</button>
@@ -265,6 +272,8 @@ function signal(v){return v<0.4?{t:'低于 0.40',c:'low'}:v>0.6?{t:'高于 0.60'
 // 四行两列（标签左对齐 / 数值右对齐）：比值、对应指数、中证红利、日期
 const cornerData={};   // 导出图片时复用同一份数据，保证页面与图片一致
 const CORNER_META={corner1:{ratio:'创红比值',idx:'创业板指'},corner3:{ratio:'科红比值',idx:'科创50'}};
+// 角标在窄屏会折成两行，顶部留白随之加大，避免压住曲线
+const CORNER_PAD=(typeof window!=='undefined'&&window.innerWidth<=560)?86:60;
 function cornerRows(d){
   const m=CORNER_META[d.id]||{ratio:'比值',idx:'指数'};
   return [
@@ -548,6 +557,11 @@ function bandGrad(high,low,rgb,aHi,aLo){
 }
 
 function renderCharts(n){
+  // 公开版只画图1：隐藏的图不创建实例，省得在 0 尺寸画布上白算一遍
+  if(document.body.classList.contains('pub')){
+    if(n&&n!==1)return;
+    n=1;
+  }
   // n=1 只重绘图1，n=2 只重绘图2，不传则两张都重绘（数据更新时用）
   if(!n||n===1){
   const v=view(1),labels=v.dates,vals=v.ratio;
@@ -569,7 +583,7 @@ function renderCharts(n){
    ]},
    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     onHover:cornerHoverHandler('corner1',labels,vals,v.cyb,v.hl),
-    layout:{padding:{top:60}},
+    layout:{padding:{top:CORNER_PAD}},
     plugins:{legend:{display:false},tooltip:{filter:c=>c.datasetIndex===6,callbacks:{label:c=>[
       '比值 '+c.parsed.y.toFixed(4),
       '创业板指 '+fmt(v.cyb[c.dataIndex],2),
@@ -626,7 +640,7 @@ function renderCharts(n){
    ]},
    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
     onHover:cornerHoverHandler('corner3',labels,vals,v.cyb,v.hl),
-    layout:{padding:{top:60}},
+    layout:{padding:{top:CORNER_PAD}},
     plugins:{legend:{display:false},tooltip:{filter:c=>c.datasetIndex===6,callbacks:{label:c=>[
       '比值 '+c.parsed.y.toFixed(4),
       '科创50 '+fmt(v.cyb[c.dataIndex],2),
@@ -753,6 +767,7 @@ function staticPayload(){
 }
 
 function applyStatic(){
+  document.body.classList.add('pub');   // 公开版只展示创红比值
   applyData(staticPayload());
   const btn=document.getElementById('updBtn');
   if(btn)btn.style.display='none';   // 静态托管没有后端，拉不了行情
