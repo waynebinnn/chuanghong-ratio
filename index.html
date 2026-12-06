@@ -141,8 +141,6 @@ body.pub #panelKc,body.pub #panelIndex,body.pub #panelKcIndex{display:none}
 </div></div>
 <div class="bar-group"><span class="bar-label">范围</span>
 <div class="tabs" id="rangeTabs1">
-<button class="tab" id="t1m1" onclick="setRange('1m',1)">近1月</button>
-<button class="tab" id="t3m1" onclick="setRange('3m',1)">近3月</button>
 <button class="tab on" id="t6m1" onclick="setRange('6m',1)">近6月</button>
 <button class="tab" id="t1y1" onclick="setRange('1y',1)">近1年</button>
 <button class="tab" id="t3y1" onclick="setRange('3y',1)">近3年</button>
@@ -172,8 +170,6 @@ body.pub #panelKc,body.pub #panelIndex,body.pub #panelKcIndex{display:none}
 </div></div>
 <div class="bar-group"><span class="bar-label">范围</span>
 <div class="tabs" id="rangeTabs3">
-<button class="tab" id="t1m3" onclick="setRange('1m',3)">近1月</button>
-<button class="tab" id="t3m3" onclick="setRange('3m',3)">近3月</button>
 <button class="tab on" id="t6m3" onclick="setRange('6m',3)">近6月</button>
 <button class="tab" id="t1y3" onclick="setRange('1y',3)">近1年</button>
 <button class="tab" id="t3y3" onclick="setRange('3y',3)">近3年</button>
@@ -203,8 +199,6 @@ body.pub #panelKc,body.pub #panelIndex,body.pub #panelKcIndex{display:none}
 </div></div>
 <div class="bar-group"><span class="bar-label">范围</span>
 <div class="tabs" id="rangeTabs2">
-<button class="tab" id="t1m2" onclick="setRange('1m',2)">近1月</button>
-<button class="tab" id="t3m2" onclick="setRange('3m',2)">近3月</button>
 <button class="tab on" id="t6m2" onclick="setRange('6m',2)">近6月</button>
 <button class="tab" id="t1y2" onclick="setRange('1y',2)">近1年</button>
 <button class="tab" id="t3y2" onclick="setRange('3y',2)">近3年</button>
@@ -234,8 +228,6 @@ body.pub #panelKc,body.pub #panelIndex,body.pub #panelKcIndex{display:none}
 </div></div>
 <div class="bar-group"><span class="bar-label">范围</span>
 <div class="tabs" id="rangeTabs4">
-<button class="tab" id="t1m4" onclick="setRange('1m',4)">近1月</button>
-<button class="tab" id="t3m4" onclick="setRange('3m',4)">近3月</button>
 <button class="tab on" id="t6m4" onclick="setRange('6m',4)">近6月</button>
 <button class="tab" id="t1y4" onclick="setRange('1y',4)">近1年</button>
 <button class="tab" id="t3y4" onclick="setRange('3y',4)">近3年</button>
@@ -723,7 +715,7 @@ function syncLegends(){
 function setRange(r,n){
   n=n||1;
   st[n].range=r;
-  ['1m','3m','6m','1y','3y','5y','All'].forEach(x=>document.getElementById('t'+x+n).classList.remove('on'));
+  ['6m','1y','3y','5y','All'].forEach(x=>document.getElementById('t'+x+n).classList.remove('on'));
   document.getElementById('t'+(r==='all'?'All':r)+n).classList.add('on');
   if(n===1)renderCards();
   renderCharts(n);
