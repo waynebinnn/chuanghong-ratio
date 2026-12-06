@@ -1,0 +1,6 @@
+# 仓库里统一存 LF，Windows 上的 .bat 落地成 CRLF。
+# 不加这条，每天的自动提交会把整份 index.html 当成"全文件变更"，历史会膨胀。
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.ico binary

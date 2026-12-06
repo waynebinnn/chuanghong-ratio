@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.tmp
+data/*.tmp
+index.html.tmp
+dist/
+*.zip

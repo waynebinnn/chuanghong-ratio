@@ -1,0 +1,48 @@
+name: 每日更新行情数据
+
+on:
+  schedule:
+    # GitHub 用 UTC，08:10 UTC = 北京时间 16:10（收盘后）
+    - cron: "10 8 * * 1-5"
+  workflow_dispatch:      # 也可以在 Actions 页面手动点一下
+
+permissions:
+  contents: write         # 需要写权限才能把新数据提交回去
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 拉取行情（失败自动重试一次）
+        run: |
+          python update_index_data.py || {
+            echo "::warning::首次拉取失败，60 秒后重试"
+            sleep 60
+            python update_index_data.py
+          }
+
+      - name: 重建页面内嵌数据
+        run: python build_embed.py
+
+      - name: 提交变更
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "无新数据，跳过提交"
+          else
+            git commit -m "data: $(date -u +%Y-%m-%d) 自动更新"
+            git push
+          fi
